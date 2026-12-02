@@ -207,8 +207,8 @@ class YtTrashItem:
 @strawberry.type
 class YtQuery:
     @strawberry.field
-    async def yt_feed(self, info: Info, limit: int = 200) -> List[YtVideo]:
-        videos = await _yt.feed(await _uid(info), limit)
+    async def yt_feed(self, info: Info) -> List[YtVideo]:
+        videos = await _yt.feed(await _uid(info))
         return [YtVideo(**v) for v in videos]
 
     @strawberry.field

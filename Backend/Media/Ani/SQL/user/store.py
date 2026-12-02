@@ -93,7 +93,7 @@ class AniUserSQL:
             )
         return int(result.split()[-1])
 
-    async def trash_feed(self, user_id: int, limit: int = 200) -> List[Dict[str, Any]]:
+    async def trash_feed(self, user_id: int) -> List[Dict[str, Any]]:
         key = await vault.get(user_id)
         if key is None:
             return []
@@ -105,9 +105,9 @@ class AniUserSQL:
                        ev.created_at, ev.trashed_at, ev.payload_enc, e.title_enc, e.cover_enc
                 FROM ani_events ev JOIN ani_entries e ON e.id = ev.entry_id
                 WHERE e.user_id = $1 AND ev.trashed_at IS NOT NULL
-                ORDER BY ev.trashed_at DESC LIMIT $2
+                ORDER BY ev.trashed_at DESC
                 """,
-                user_id, limit,
+                user_id,
             )
         return [
             {

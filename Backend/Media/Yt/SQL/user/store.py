@@ -355,7 +355,7 @@ class YtUserSQL:
             link=decrypt(key, row["url_enc"]) or "", last_seen=None, rank=row["rank"],
         ))
 
-    async def feed(self, user_id: int, limit: int = 100) -> List[Dict[str, Any]]:
+    async def feed(self, user_id: int) -> List[Dict[str, Any]]:
         """Decrypted feed rows for one user — the Feed tier reads this."""
         key = await vault.get(user_id)
         if key is None:
@@ -388,9 +388,8 @@ class YtUserSQL:
                   AND v.trashed_at IS NULL                      -- D57 trashbin
                   AND v.withheld IS NOT TRUE                    -- F1 withhold buffer
                 ORDER BY v.published_at DESC NULLS LAST
-                LIMIT $2
                 """,
-                user_id, limit,
+                user_id,
             )
         return [
             {
@@ -663,7 +662,7 @@ class YtUserSQL:
             )
         return int(result.split()[-1])
 
-    async def trash_feed(self, user_id: int, limit: int = 200) -> List[Dict[str, Any]]:
+    async def trash_feed(self, user_id: int) -> List[Dict[str, Any]]:
         """The trashbin view — same shape as feed(), trashed rows only."""
         key = await vault.get(user_id)
         if key is None:
@@ -679,9 +678,8 @@ class YtUserSQL:
                 JOIN yt_channels c ON c.id = v.channel_id
                 WHERE c.user_id = $1 AND v.trashed_at IS NOT NULL
                 ORDER BY v.trashed_at DESC
-                LIMIT $2
                 """,
-                user_id, limit,
+                user_id,
             )
         return [
             {

@@ -1,7 +1,7 @@
 """Yt Feed — read endpoints (D16). What the frontend displays."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 
 from App.deps import current_user_id
 from Media.Yt.SQL.store import PgStore
@@ -11,8 +11,8 @@ _store = PgStore()
 
 
 @router.get("/videos")
-async def videos(user_id: int = Depends(current_user_id), limit: int = Query(100, le=500)):
-    return {"videos": await _store.feed(user_id, limit)}
+async def videos(user_id: int = Depends(current_user_id)):
+    return {"videos": await _store.feed(user_id)}
 
 
 @router.get("/sidebar")
